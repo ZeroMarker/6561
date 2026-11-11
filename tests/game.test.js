@@ -4,124 +4,32 @@
 
 import { describe, it, expect, beforeEach } from 'vitest';
 
-// Import game constants and functions
-const SIZE = 6;
-const TILE_VALUES = [0, 3, 9, 27, 81, 243, 729, 2187, 6561];
+import { createRequire } from 'module';
+
+// 直接导入 game.js 中的真实实现（而非复制一份），保证测试覆盖线上逻辑
+const require = createRequire(import.meta.url);
+const {
+    SIZE,
+    TILE_VALUES,
+    WIN_TILE_EXP,
+    MAX_TILE_EXP,
+    mergeLine,
+    transpose,
+    slideLeft,
+    slideRight,
+    performSlide,
+    boardChanged,
+    canAnyMove,
+    hasEmpty,
+    hasWinTile
+} = require('../game.js');
 
 // Helper: Create empty grid
 function createEmptyGrid() {
     return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
 }
 
-// Merge logic (copied from game.js for testing)
-function mergeLine(line) {
-    const nonZero = line.filter((val) => val !== 0);
-    const merged = [];
-    let addedScore = 0;
-    let i = 0;
-
-    while (i < nonZero.length) {
-        if (
-            i + 2 < nonZero.length &&
-            nonZero[i] === nonZero[i + 1] &&
-            nonZero[i] === nonZero[i + 2]
-        ) {
-            const newExp = nonZero[i] + 1;
-            merged.push(newExp);
-            addedScore += TILE_VALUES[newExp];
-            i += 3;
-        } else {
-            merged.push(nonZero[i]);
-            i += 1;
-        }
-    }
-
-    while (merged.length < SIZE) {
-        merged.push(0);
-    }
-
-    return { line: merged, score: addedScore };
-}
-
-// Matrix transpose
-function transpose(g) {
-    return g[0].map((_, i) => g.map((row) => row[i]));
-}
-
-// Slide functions
-function slideLeft(gridRow) {
-    return mergeLine(gridRow);
-}
-
-function slideRight(gridRow) {
-    const rev = [...gridRow].reverse();
-    const res = mergeLine(rev);
-    return { line: res.line.reverse(), score: res.score };
-}
-
-function performSlide(g, dir) {
-    let gridCopy = g.map((row) => [...row]);
-    let deltaScore = 0;
-
-    if (dir === 'left' || dir === 'right') {
-        for (let i = 0; i < SIZE; i++) {
-            const res = dir === 'left' ? slideLeft(gridCopy[i]) : slideRight(gridCopy[i]);
-            gridCopy[i] = res.line;
-            deltaScore += res.score;
-        }
-    } else {
-        let tGrid = transpose(gridCopy);
-        for (let i = 0; i < SIZE; i++) {
-            const res = dir === 'up' ? slideLeft(tGrid[i]) : slideRight(tGrid[i]);
-            tGrid[i] = res.line;
-            deltaScore += res.score;
-        }
-        gridCopy = transpose(tGrid);
-    }
-
-    return { newGrid: gridCopy, score: deltaScore };
-}
-
-// Check if board changed
-function boardChanged(oldG, newG) {
-    for (let i = 0; i < SIZE; i++) {
-        for (let j = 0; j < SIZE; j++) {
-            if (oldG[i][j] !== newG[i][j]) return true;
-        }
-    }
-    return false;
-}
-
-// Check if any move is possible
-function canAnyMove(grid) {
-    const dirs = ['left', 'right', 'up', 'down'];
-    for (let dir of dirs) {
-        const res = performSlide(grid, dir);
-        if (boardChanged(grid, res.newGrid)) return true;
-    }
-    return false;
-}
-
-// Check for empty cells
-function hasEmpty(grid) {
-    for (let i = 0; i < SIZE; i++) {
-        for (let j = 0; j < SIZE; j++) {
-            if (grid[i][j] === 0) return true;
-        }
-    }
-    return false;
-}
-
-// Check win condition
-function checkWin(grid) {
-    const WIN_TILE_EXP = 9;
-    for (let i = 0; i < SIZE; i++) {
-        for (let j = 0; j < SIZE; j++) {
-            if (grid[i][j] === WIN_TILE_EXP) return true;
-        }
-    }
-    return false;
-}
+const checkWin = hasWinTile;
 
 // ==================== Storage Mock ====================
 const StorageMock = {
@@ -386,19 +294,19 @@ describe('6561 Game Logic', () => {
     describe('checkWin', () => {
         it('should return true when 6561 tile exists', () => {
             const grid = createEmptyGrid();
-            grid[0][0] = 9; // 6561
+            grid[0][0] = 8; // 6561
             expect(checkWin(grid)).toBe(true);
         });
 
         it('should return false when 6561 tile does not exist', () => {
             const grid = createEmptyGrid();
-            grid[0][0] = 8; // 2187
+            grid[0][0] = 7; // 2187
             expect(checkWin(grid)).toBe(false);
         });
 
         it('should find 6561 tile anywhere on board', () => {
             const grid = createEmptyGrid();
-            grid[5][5] = 9; // Bottom right corner
+            grid[5][5] = 8; // 6561 at bottom right corner
             expect(checkWin(grid)).toBe(true);
         });
     });
@@ -604,6 +512,35 @@ describe('6561 Game Logic', () => {
 
             expect(result.newGrid[0][5]).toBe(5);
             expect(result.score).toBe(0);
+        });
+    });
+
+    describe('6561 boundary (regression)', () => {
+        it('WIN_TILE_EXP should point at the 6561 tile', () => {
+            expect(TILE_VALUES[WIN_TILE_EXP]).toBe(6561);
+        });
+
+        it('three 2187 tiles merge into 6561 and trigger win', () => {
+            const result = mergeLine([7, 7, 7, 0, 0, 0]);
+            expect(result.line).toEqual([8, 0, 0, 0, 0, 0]);
+            expect(result.score).toBe(6561);
+
+            const grid = createEmptyGrid();
+            grid[0] = result.line;
+            expect(hasWinTile(grid)).toBe(true);
+        });
+
+        it('6561 tiles are the max level and do not merge further', () => {
+            expect(MAX_TILE_EXP).toBe(8);
+            const result = mergeLine([8, 8, 8, 0, 0, 0]);
+            expect(result.line).toEqual([8, 8, 8, 0, 0, 0]);
+            expect(result.score).toBe(0);
+            expect(Number.isNaN(result.score)).toBe(false);
+        });
+
+        it('a full board of 6561 tiles has no moves', () => {
+            const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(MAX_TILE_EXP));
+            expect(canAnyMove(grid)).toBe(false);
         });
     });
 });

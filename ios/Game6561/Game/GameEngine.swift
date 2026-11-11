@@ -148,6 +148,7 @@ struct GameEngine {
 
         while i < nonZero.count {
             if i + 2 < nonZero.count &&
+                nonZero[i] < maxTileExp &&
                 nonZero[i] == nonZero[i + 1] &&
                 nonZero[i] == nonZero[i + 2]
             {

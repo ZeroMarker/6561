@@ -3,7 +3,8 @@ const SIZE = 6;
 const PADDING = 4;
 const GAP = 4;
 const TILE_VALUES = [0, 3, 9, 27, 81, 243, 729, 2187, 6561];
-const WIN_TILE_EXP = 9;
+const WIN_TILE_EXP = 8; // TILE_VALUES[8] === 6561
+const MAX_TILE_EXP = TILE_VALUES.length - 1; // 最高级方块不再合并，避免越界
 
 // 动画配置
 const ANIMATION_DURATION = 150;
@@ -463,6 +464,7 @@ function mergeLine(line) {
     while (i < nonZero.length) {
         if (
             i + 2 < nonZero.length &&
+            nonZero[i] < MAX_TILE_EXP &&
             nonZero[i] === nonZero[i + 1] &&
             nonZero[i] === nonZero[i + 2]
         ) {
@@ -529,21 +531,21 @@ function boardChanged(oldG, newG) {
     return false;
 }
 
-function canAnyMove() {
+function canAnyMove(grid = GameState.grid) {
     const dirs = ['left', 'right', 'up', 'down'];
     for (const dir of dirs) {
-        const res = performSlide(GameState.grid, dir);
-        if (boardChanged(GameState.grid, res.newGrid)) {
+        const res = performSlide(grid, dir);
+        if (boardChanged(grid, res.newGrid)) {
             return true;
         }
     }
     return false;
 }
 
-function hasEmpty() {
+function hasEmpty(grid = GameState.grid) {
     for (let i = 0; i < SIZE; i++) {
         for (let j = 0; j < SIZE; j++) {
-            if (GameState.grid[i][j] === 0) {
+            if (grid[i][j] === 0) {
                 return true;
             }
         }
@@ -607,23 +609,27 @@ function move(dir) {
     }
 }
 
+function hasWinTile(grid) {
+    for (let i = 0; i < SIZE; i++) {
+        for (let j = 0; j < SIZE; j++) {
+            if (grid[i][j] === WIN_TILE_EXP) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 function checkWin() {
-    if (GameState.gameWon) {
+    if (GameState.gameWon || !hasWinTile(GameState.grid)) {
         return;
     }
 
-    for (let i = 0; i < SIZE; i++) {
-        for (let j = 0; j < SIZE; j++) {
-            if (GameState.grid[i][j] === WIN_TILE_EXP) {
-                GameState.gameWon = true;
-                setTimeout(showWin, 300);
-                SoundSystem.play('win');
-                if (navigator.vibrate) {
-                    navigator.vibrate([100, 50, 100, 50, 200]);
-                }
-                return;
-            }
-        }
+    GameState.gameWon = true;
+    setTimeout(showWin, 300);
+    SoundSystem.play('win');
+    if (navigator.vibrate) {
+        navigator.vibrate([100, 50, 100, 50, 200]);
     }
 }
 
@@ -1192,11 +1198,33 @@ function showUpdateNotification() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', init);
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', init);
 
-// 页面关闭前保存状态
-window.addEventListener('beforeunload', () => {
-    if (!GameState.gameOver) {
-        saveGameState();
-    }
-});
+    // 页面关闭前保存状态
+    window.addEventListener('beforeunload', () => {
+        if (!GameState.gameOver) {
+            saveGameState();
+        }
+    });
+}
+
+// 供单元测试（Node 环境）导入纯逻辑函数；浏览器中 module 未定义，不受影响
+/* global module */
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        SIZE,
+        TILE_VALUES,
+        WIN_TILE_EXP,
+        MAX_TILE_EXP,
+        mergeLine,
+        transpose,
+        slideLeft,
+        slideRight,
+        performSlide,
+        boardChanged,
+        canAnyMove,
+        hasEmpty,
+        hasWinTile
+    };
+}

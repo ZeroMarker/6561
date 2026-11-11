@@ -168,6 +168,7 @@ object GameEngine {
 
         while (i < nonZero.size) {
             if (i + 2 < nonZero.size &&
+                nonZero[i] < MAX_TILE_EXP &&
                 nonZero[i] == nonZero[i + 1] &&
                 nonZero[i] == nonZero[i + 2]
             ) {

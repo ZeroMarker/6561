@@ -1,4 +1,4 @@
-const CACHE_NAME = '6561-v5';
+const CACHE_NAME = '6561-v6';
 // 使用相对路径，兼容 GitHub Pages 子路径部署（/repo/）
 const ASSETS = [
     './',

@@ -4,7 +4,8 @@ import kotlin.random.Random
 
 const val GRID_SIZE = 6
 val TILE_VALUES = listOf(0, 3, 9, 27, 81, 243, 729, 2187, 6561)
-const val WIN_TILE_EXP = 9
+const val WIN_TILE_EXP = 8 // TILE_VALUES[8] == 6561
+val MAX_TILE_EXP = TILE_VALUES.size - 1 // 最高级方块不再合并，避免越界
 const val MAX_HISTORY = 10
 
 data class GameState(

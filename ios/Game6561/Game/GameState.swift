@@ -2,7 +2,8 @@ import Foundation
 
 let gridSize = 6
 let tileValues = [0, 3, 9, 27, 81, 243, 729, 2187, 6561]
-let winTileExp = 9
+let winTileExp = 8 // tileValues[8] == 6561
+let maxTileExp = tileValues.count - 1 // 最高级方块不再合并，避免越界
 let maxHistory = 10
 
 struct GameState: Equatable {
