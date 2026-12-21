@@ -27,3 +27,18 @@ targets:
         INFOPLIST_FILE: Game6561/Info.plist
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGN_IDENTITY: ""
+  Game6561Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Game6561Tests
+    dependencies:
+      - target: Game6561
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.game6561.app.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Game6561.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Game6561"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGN_IDENTITY: ""

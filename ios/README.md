@@ -17,6 +17,19 @@ open Game6561.xcodeproj  # 打开 Xcode
 
 然后在 Xcode 中选择目标设备/模拟器，按 **⌘R** 运行。
 
+命令行构建与测试（iOS Simulator）：
+
+```bash
+cd ios
+xcodegen generate
+xcodebuild -project Game6561.xcodeproj -scheme Game6561 \
+  -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project Game6561.xcodeproj -scheme Game6561 \
+  -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  CODE_SIGNING_ALLOWED=NO test
+```
+
 > 说明：`Game6561.xcodeproj` 由 XcodeGen 从 `project.yml` 生成，不直接提交到仓库。
 
 ### Project Structure
@@ -47,6 +60,7 @@ ios/
 │       ├── SettingsView.swift
 │       ├── StatsView.swift
 │       └── TutorialView.swift
+├── Game6561Tests/             # Unit tests for game logic and helpers
 └── README.md
 ```
 

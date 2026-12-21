@@ -1,7 +1,11 @@
 import Foundation
 
 class GamePreferences {
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
 
     private enum Keys {
         static let grid = "grid"
@@ -11,6 +15,9 @@ class GamePreferences {
         static let timer = "timer"
         static let gameWon = "gameWon"
         static let gameOver = "gameOver"
+        static let combo = "combo"
+        static let totalMerges = "totalMerges"
+        static let currentMaxCombo = "currentMaxCombo"
         static let gamesPlayed = "gamesPlayed"
         static let gamesWon = "gamesWon"
         static let totalScore = "totalScore"
@@ -30,6 +37,9 @@ class GamePreferences {
         defaults.set(state.gameTimer, forKey: Keys.timer)
         defaults.set(state.gameWon, forKey: Keys.gameWon)
         defaults.set(state.gameOver, forKey: Keys.gameOver)
+        defaults.set(state.combo, forKey: Keys.combo)
+        defaults.set(state.totalMerges, forKey: Keys.totalMerges)
+        defaults.set(state.maxCombo, forKey: Keys.currentMaxCombo)
     }
 
     func loadGameState() -> GameState? {
@@ -41,13 +51,17 @@ class GamePreferences {
             moves: defaults.integer(forKey: Keys.moves),
             gameTimer: defaults.integer(forKey: Keys.timer),
             gameWon: defaults.bool(forKey: Keys.gameWon),
-            gameOver: defaults.bool(forKey: Keys.gameOver)
+            gameOver: defaults.bool(forKey: Keys.gameOver),
+            combo: defaults.integer(forKey: Keys.combo),
+            totalMerges: defaults.integer(forKey: Keys.totalMerges),
+            maxCombo: defaults.integer(forKey: Keys.currentMaxCombo)
         )
     }
 
     func clearGameState() {
         for key in [Keys.grid, Keys.score, Keys.best, Keys.moves,
-                     Keys.timer, Keys.gameWon, Keys.gameOver] {
+                     Keys.timer, Keys.gameWon, Keys.gameOver,
+                     Keys.combo, Keys.totalMerges, Keys.currentMaxCombo] {
             defaults.removeObject(forKey: key)
         }
     }
@@ -61,6 +75,12 @@ class GamePreferences {
             totalMoves: defaults.integer(forKey: Keys.totalMoves),
             maxCombo: defaults.integer(forKey: Keys.maxCombo)
         )
+    }
+
+    func updateBestScore(_ best: Int) {
+        if best > defaults.integer(forKey: Keys.bestScore) {
+            defaults.set(best, forKey: Keys.bestScore)
+        }
     }
 
     func recordGame(won: Bool, finalScore: Int, finalMoves: Int, finalMaxCombo: Int) -> GameStatistics {

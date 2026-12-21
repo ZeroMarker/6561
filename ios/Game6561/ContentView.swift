@@ -10,63 +10,58 @@ struct ContentView: View {
                 .ignoresSafeArea()
                 .onTapGesture { isFocused = true }
 
-            ScrollView {
-                VStack(spacing: 12) {
-                    // Title
-                    Text("6561")
-                        .font(.system(size: 48, weight: .bold))
-                        .foregroundColor(.purple)
+            VStack(spacing: 12) {
+                Text("6561")
+                    .font(.system(size: 48, weight: .bold))
+                    .foregroundColor(.purple)
 
-                    // Score board
-                    ScoreBoardView(
-                        score: viewModel.state.score,
-                        best: viewModel.state.best,
-                        moves: viewModel.state.moves,
-                        timer: formatTime(viewModel.state.gameTimer)
-                    )
+                ScoreBoardView(
+                    score: viewModel.state.score,
+                    best: viewModel.state.best,
+                    moves: viewModel.state.moves,
+                    timer: formatTime(viewModel.state.gameTimer)
+                )
 
-                    // Control bar
-                    ControlBarView(
-                        canUndo: !viewModel.state.history.isEmpty && !viewModel.state.gameOver,
-                        isDarkTheme: viewModel.isDarkTheme,
-                        isSoundEnabled: viewModel.isSoundEnabled,
-                        onUndo: { viewModel.undo() },
-                        onNewGame: { viewModel.newGame() },
-                        onToggleTheme: { viewModel.toggleTheme() },
-                        onToggleSound: { viewModel.toggleSound() },
-                        onOpenSettings: { viewModel.showSettings = true },
-                        onOpenStats: {
-                            viewModel.refreshStatistics()
-                            viewModel.showStatistics = true
-                        }
-                    )
-
-                    // Game board
-                    GameBoardView(
-                        grid: viewModel.state.grid,
-                        onSwipe: { viewModel.move(direction: $0) }
-                    )
-                    .frame(maxWidth: UIScreen.main.bounds.width - 32)
-                    .aspectRatio(1, contentMode: .fit)
-
-                    // Instructions
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("How to play:")
-                            .fontWeight(.semibold)
-                        Text("Arrow keys / WASD or swipe to move tiles.")
-                        Text("Merge three identical numbers (3+3+3→9, 9+9+9→27, ... →6561)")
-                        Text("Press ⌘Z or tap Undo. Build combos for bonus points!")
+                ControlBarView(
+                    canUndo: !viewModel.state.history.isEmpty && !viewModel.state.gameOver,
+                    isDarkTheme: viewModel.isDarkTheme,
+                    isSoundEnabled: viewModel.isSoundEnabled,
+                    onUndo: { viewModel.undo() },
+                    onNewGame: { viewModel.newGame() },
+                    onToggleTheme: { viewModel.toggleTheme() },
+                    onToggleSound: { viewModel.toggleSound() },
+                    onOpenSettings: { viewModel.showSettings = true },
+                    onOpenStats: {
+                        viewModel.refreshStatistics()
+                        viewModel.showStatistics = true
                     }
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.systemGray6))
-                    .cornerRadius(16)
-                    .padding(.horizontal, 16)
+                )
+
+                GameBoardView(
+                    grid: viewModel.state.grid,
+                    onSwipe: { viewModel.move(direction: $0) }
+                )
+                .frame(maxWidth: UIScreen.main.bounds.width - 32)
+                .aspectRatio(1, contentMode: .fit)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("How to play:")
+                        .fontWeight(.semibold)
+                    Text("Arrow keys / WASD or swipe to move tiles.")
+                    Text("Merge three identical numbers (3+3+3→9, 9+9+9→27, ... →6561)")
+                    Text("Press ⌘Z or tap Undo. Build combos for bonus points!")
                 }
-                .padding(.top)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.systemGray6))
+                .cornerRadius(16)
+                .padding(.horizontal, 16)
+
+                Spacer(minLength: 0)
             }
+            .padding(.top)
             .preferredColorScheme(viewModel.isDarkTheme ? .dark : .light)
 
             // Overlays
@@ -128,7 +123,17 @@ struct ContentView: View {
         .onKeyPress(.rightArrow) { viewModel.move(direction: .right); return .handled }
         .onKeyPress(.upArrow) { viewModel.move(direction: .up); return .handled }
         .onKeyPress(.downArrow) { viewModel.move(direction: .down); return .handled }
+        .onKeyPress(KeyEquivalent("a")) { viewModel.move(direction: .left); return .handled }
+        .onKeyPress(KeyEquivalent("d")) { viewModel.move(direction: .right); return .handled }
+        .onKeyPress(KeyEquivalent("w")) { viewModel.move(direction: .up); return .handled }
+        .onKeyPress(KeyEquivalent("s")) { viewModel.move(direction: .down); return .handled }
         .onKeyPress(.return) { isFocused = true; return .handled }
+        .background(
+            Button("") { viewModel.undo() }
+                .keyboardShortcut("z", modifiers: .command)
+                .hidden()
+                .frame(width: 0, height: 0)
+        )
         .onAppear { isFocused = true }
     }
 }
