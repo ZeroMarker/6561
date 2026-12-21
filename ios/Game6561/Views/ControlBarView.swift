@@ -12,11 +12,13 @@ struct ControlBarView: View {
     let onOpenStats: () -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        VStack(spacing: 6) {
             HStack(spacing: 6) {
                 ControlButton(text: "↶ Undo", enabled: canUndo, action: onUndo)
                 ControlButton(text: "📊 Stats", action: onOpenStats)
                 ControlButton(text: "⚙ Settings", action: onOpenSettings)
+            }
+            HStack(spacing: 6) {
                 ControlButton(
                     text: isDarkTheme ? "☀ Light" : "🌙 Dark",
                     action: onToggleTheme
@@ -27,8 +29,8 @@ struct ControlBarView: View {
                 )
                 ControlButton(text: "🔄 New", action: onNewGame)
             }
-            .padding(.horizontal, 8)
         }
+        .padding(.horizontal, 8)
     }
 }
 

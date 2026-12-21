@@ -3,6 +3,8 @@
 xcuserdata/
 DerivedData/
 build/
+build-sim/
+build-device/
 *.app
 *.ipa
 Pods/

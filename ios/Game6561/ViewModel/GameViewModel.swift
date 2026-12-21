@@ -31,8 +31,15 @@ class GameViewModel: ObservableObject {
             state = saved
             state.gamesPlayed = statistics.gamesPlayed
             state.gamesWon = statistics.gamesWon
-            state.best = statistics.bestScore
-            startTimer()
+            state.best = max(saved.best, saved.score, statistics.bestScore)
+            if state.gameOver {
+                showGameOverDialog = true
+            } else if state.gameWon {
+                showWinDialog = true
+                startTimer()
+            } else {
+                startTimer()
+            }
         } else {
             newGame()
         }
@@ -51,6 +58,10 @@ class GameViewModel: ObservableObject {
         let merged = newState.totalMerges > state.totalMerges
         state = newState
         prefs.saveGameState(newState)
+        if newState.best > statistics.bestScore {
+            statistics.bestScore = newState.best
+            prefs.updateBestScore(newState.best)
+        }
 
         if newState.gameOver {
             stopTimer()

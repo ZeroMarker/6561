@@ -23,7 +23,7 @@ struct TutorialView: View {
                     TipRow("🎯", "Goal:", "Create the 6561 tile!")
                     TipRow("🔢", "Merge:", "3 identical numbers → next power of 3")
                     TipRow("⌨️", "Controls:", "Arrow keys, WASD, or swipe")
-                    TipRow("↶", "Undo:", "Swipe down or tap Undo button")
+                    TipRow("↶", "Undo:", "Tap Undo to reverse the last move")
                     TipRow("🔥", "Combo:", "Consecutive merges build combos!")
                     TipRow("⏱️", "Stats:", "Track your moves, time, and win rate!")
                 }

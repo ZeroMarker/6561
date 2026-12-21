@@ -50,7 +50,7 @@ struct GameBoardView: View {
                 ForEach(0..<gridSize, id: \.self) { row in
                     ForEach(0..<gridSize, id: \.self) { col in
                         let exp = grid[row][col]
-                        if exp > 0 {
+                        if exp > 0, exp < tileValues.count {
                             TileView(
                                 value: tileValues[exp],
                                 color: tileColors[exp] ?? .gray,
@@ -66,7 +66,7 @@ struct GameBoardView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .gesture(
+            .highPriorityGesture(
                 DragGesture(minimumDistance: 20)
                     .onChanged { value in
                         if dragStart == nil {
